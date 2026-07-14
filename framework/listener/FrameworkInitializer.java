@@ -45,8 +45,6 @@ public class FrameworkInitializer implements ServletContextListener {
             }
 
             context.setAttribute("routesWithMethod", routes);
-            context.setAttribute("view_prefix", "/WEB-INF/views/");
-            context.setAttribute("view_suffix", ".jsp");
         } catch (Exception e) {
             throw new RuntimeException("Échec de l'initialisation du framework", e);
         }

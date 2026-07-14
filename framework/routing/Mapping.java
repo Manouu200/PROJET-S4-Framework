@@ -17,7 +17,15 @@ public class Mapping {
         this.className = className;
     }
 
+    public String getControllerClass() {
+        return className;
+    }
+
     public String getMethod() {
+        return method;
+    }
+
+    public String getMethodName() {
         return method;
     }
 

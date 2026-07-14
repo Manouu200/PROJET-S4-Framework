@@ -62,10 +62,6 @@ public class FrontControllerServlet extends HttpServlet {
         res.setContentType("text/html; charset=UTF-8");
 
         try {
-<<<<<<< HEAD
-            String httpMethod = req.getMethod();
-=======
->>>>>>> 4ef5112
             UrlMethod key = new UrlMethod(url, httpMethod);
 
             if (routes.containsKey(key)) {
@@ -81,37 +77,52 @@ public class FrontControllerServlet extends HttpServlet {
                     for (Map.Entry<String, Object> entry : model.entrySet()) {
                         req.setAttribute(entry.getKey(), entry.getValue());
                     }
+                    req.setAttribute("mapping", mapping);
                     String view = viewPrefix + mv.getView() + viewSuffix;
                     RequestDispatcher rd = req.getRequestDispatcher(view);
                     rd.forward(req, res);
                 } else if (result instanceof String html) {
-                    try (PrintWriter out = res.getWriter()) {
-                        out.println("<!DOCTYPE html><html><body>");
-                        out.println(html);
-                        out.println("</body></html>");
-                    }
+                    writeHtml(res, html);
                 } else {
-                    try (PrintWriter out = res.getWriter()) {
-                        out.println("<!DOCTYPE html><html><body>");
-                        out.println("<pre>" + url + " -> " + mapping.getClassName() + " -> " + mapping.getMethod() + "() : resultat non reconnu</pre>");
-                        out.println("</body></html>");
-                    }
+                    writeError(res, url + " -> " + mapping.getClassName() + " -> "
+                            + mapping.getMethod() + "() : resultat non reconnu");
                 }
             } else {
-                try (PrintWriter out = res.getWriter()) {
-                    out.println("<!DOCTYPE html><html><body>");
-                    out.println("<h1>URL non trouvee : " + url + " [" + httpMethod + "]</h1>");
-                    out.println("<h2>Routes disponibles :</h2><ul>");
-                    for (Map.Entry<UrlMethod, Mapping> entry : routes.entrySet()) {
-                        Mapping m = entry.getValue();
-                        out.println("<li>" + entry.getKey().getUrl() + " (" + entry.getKey().getMethod() + ") -> " + m.getClassName() + " -> " + m.getMethod() + "()</li>");
-                    }
-                    out.println("</ul>");
-                    out.println("</body></html>");
-                }
+                writeNotFound(res, url, httpMethod);
             }
         } catch (Exception e) {
             throw new ServletException("Erreur interne: " + e.getMessage(), e);
+        }
+    }
+
+    private void writeHtml(HttpServletResponse res, String html) throws IOException {
+        try (PrintWriter out = res.getWriter()) {
+            out.println("<!DOCTYPE html><html><body>");
+            out.println(html);
+            out.println("</body></html>");
+        }
+    }
+
+    private void writeError(HttpServletResponse res, String message) throws IOException {
+        try (PrintWriter out = res.getWriter()) {
+            out.println("<!DOCTYPE html><html><body>");
+            out.println("<pre>" + message + "</pre>");
+            out.println("</body></html>");
+        }
+    }
+
+    private void writeNotFound(HttpServletResponse res, String url, String httpMethod) throws IOException {
+        try (PrintWriter out = res.getWriter()) {
+            out.println("<!DOCTYPE html><html><body>");
+            out.println("<h1>URL non trouvee : " + url + " [" + httpMethod + "]</h1>");
+            out.println("<h2>Routes disponibles :</h2><ul>");
+            for (Map.Entry<UrlMethod, Mapping> entry : routes.entrySet()) {
+                Mapping m = entry.getValue();
+                out.println("<li>" + entry.getKey().getUrl() + " (" + entry.getKey().getMethod()
+                        + ") -> " + m.getClassName() + " -> " + m.getMethod() + "()</li>");
+            }
+            out.println("</ul>");
+            out.println("</body></html>");
         }
     }
 }
