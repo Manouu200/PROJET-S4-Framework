@@ -17,6 +17,13 @@ public class ModelView {
         return this;
     }
 
+    public ModelView addAllAttributes(Map<String, Object> attributes) {
+        if (attributes != null) {
+            model.putAll(attributes);
+        }
+        return this;
+    }
+
     public String getView() {
         return view;
     }
